@@ -45,7 +45,7 @@ console.log(forecast.attribution); // show this with the data (Free plan)
 | `tileUrl(z, x, y, { offsetMin = 5, layer, palette })` | builds a tile URL | in the URL |
 
 `horizon` is 5 to 180 minutes (default 180), `step` is 1, 5, 10 or 15 minutes (default 5). Answers are the API's JSON
-(snake_case fields, ISO times in UTC); `nowcast()` and `tilesIndex()` add `rateLimit` (your monthly allowance).
+(snake_case fields, ISO times in UTC); `nowcast()` and `tilesIndex()` add `rateLimit` (your monthly requests, point forecasts and map tiles counted together).
 
 Options: `new Nimbo({ apiKey, baseUrl, timeoutMs = 10000, maxRetries = 2, maxRetryWaitMs = 30000, fetch, userAgent })`.
 

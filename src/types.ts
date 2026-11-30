@@ -97,6 +97,7 @@ export interface Palettes {
   [extra: string]: unknown;
 }
 
+/** One map frame: observed radar (in `past`) or forecast. */
 export interface TileFrame {
   time: string;
   offset_min: number;
@@ -112,11 +113,16 @@ export interface TilesIndex {
   notice: string | null;
   tile_size: number;
   min_zoom: number;
+  /** Tiles exist up to here; detail stops at max_native_zoom (set your map library's native zoom to it). */
   max_zoom: number;
+  max_native_zoom: number;
   layers: Record<string, string>;
   palettes: string[];
+  /** Observed radar of the last 6 hours, oldest first. */
   past: TileFrame[];
   forecast: TileFrame[];
+  /** URL template of the radar coverage veil (grey where there is no radar), or null. */
+  coverage: string | null;
   latest: string;
   grid: string;
   attribution: string[];
