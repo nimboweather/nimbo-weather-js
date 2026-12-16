@@ -4,7 +4,7 @@ import type { KeyUsage, Nowcast, Palettes, RateLimit, Status, TileFrame, TilesIn
 export * from "./errors.js";
 export type * from "./types.js";
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 export const DEFAULT_BASE_URL = "https://nimboweather.com";
 
 const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
@@ -191,6 +191,7 @@ export class Nimbo {
     const url = `${this.baseUrl}${path}${qs ? `?${qs}` : ""}`;
     for (let attempt = 1; ; attempt++) {
       let response: Response;
+      let body: unknown = null;
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
       const onAbort = () => ctrl.abort();
@@ -198,6 +199,13 @@ export class Nimbo {
       try {
         if (signal?.aborted) throw signal.reason ?? new Error("aborted");
         response = await this.fetchImpl(url, { method: "GET", headers, signal: ctrl.signal });
+        // the body under the same timer: a connection that stalls after the headers is cut too
+        const text = await response.text();
+        try {
+          body = JSON.parse(text);
+        } catch {
+          body = null;
+        }
       } catch (e) {
         if (signal?.aborted) throw e; // the caller cancelled: no retry
         const wait = this.retryWait(attempt, null, undefined);
@@ -208,7 +216,6 @@ export class Nimbo {
         clearTimeout(timer);
         signal?.removeEventListener("abort", onAbort);
       }
-      const body: unknown = await response.json().catch(() => null);
       if (response.ok) {
         if (!body || typeof body !== "object" || Array.isArray(body))
           throw new NimboError(`Unexpected answer (HTTP ${response.status}, not a JSON object).`, {
