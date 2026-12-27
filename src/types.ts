@@ -12,6 +12,9 @@ export interface RateLimit {
 
 export type Intensity = "light" | "moderate" | "heavy" | "violent";
 
+/** "mixed": close to 0 °C, rain, snow or both. "unknown": not told apart here now. */
+export type PrecipType = "rain" | "snow" | "mixed" | "unknown";
+
 export interface Summary {
   /** The next hours in a sentence (English), e.g. "Light rain starting in 25 min, for about 40 min". */
   text: string;
@@ -22,18 +25,21 @@ export interface Summary {
   /** From the request time; 0 when it rains now. */
   minutes_until_rain: number | null;
   max_intensity: Intensity | null;
+  /** The first rain period's type; without one, what would fall. */
+  precip_type?: PrecipType | null;
   now_source: "radar" | "forecast" | null;
 }
 
 export interface MinutelyEntry {
   time: string;
-  /** Rain rate in mm/h; null without radar. */
+  /** Rain rate in mm/h (for snow, the water it holds); null without radar. */
   precip_mm_h: number | null;
   /** P(rate >= 0.2 mm/h), 0-1. */
   precip_probability: number | null;
   precip_probability_1mm_h: number | null;
   precip_probability_5mm_h: number | null;
-  precip_type: "rain";
+  /** What falls if anything does (dry entries have a type too). */
+  precip_type: PrecipType;
 }
 
 export interface SkillAtLead {
